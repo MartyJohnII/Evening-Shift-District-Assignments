@@ -1,20 +1,389 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Evening Shift Toll Road Assignment Board</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evening Shift District Assignments</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+–green: #00ff88;
+–amber: #ffb300;
+–blue: #4ea8ff;
+–red: #ff5555;
+–purple: #c084fc;
+–cyan: #22d3ee;
+–bg: #0a0c10;
+–card: #111418;
+–border: #1e2430;
+–text: #c8d6e5;
+–dim: #4a5568;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: 'Share Tech Mono', monospace;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 28px 16px 48px;
+}
+
+body::before {
+content: '';
+position: fixed;
+inset: 0;ackground: radial-gradient(ellipse at 50% 0%, rgba(0,255,136,0.05) 0%, transparent 55%);
+pointer-events: none;
+}
+
+header {
+text-align: center;
+margin-bottom: 28px;
+animation: fadeDown 0.6s ease both;
+}
+
+.badge {
+font-family: 'Rajdhani', sans-serif;
+font-size: 2rem;
+font-weight: 700;
+color: var(–red);
+letter-spacing: 0.1em;
+-webkit-text-stroke: 0.5px white;
+text-shadow: 0 0 20px rgba(255,85,85,0.4);
+}
+
+.subtitle {
+font-size: 0.65rem;
+color: var(–dim);
+letter-spacing: 0.3em;
+text-transform: uppercase;
+margin-top: 4px;
+}
+
+.date-display {
+font-family: 'Rajdhani', sans-serif;
+font-size: 1rem;
+font-weight: 600;
+color: var(–amber);
+letter-spacing: 0.12em;
+margin-top: 6px;
+text-shadow: 0 0 10px rgba(255,179,0,0.2);
+}
+
+.divider {
+width: 160px;
+height: 1px;
+background: linear-gradient(to right, transparent, var(–green), transparent);
+margin: 12px auto 0;
+}
+
+/* Day accordion list */
+.days-list {
+width: 100%;
+max-width: 560px;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.day-accordion {
+border-radius: 8px;
+overflow: hidden;
+border: 1px solid var(–border);
+animation: fadeUp 0.5s ease both;
+}
+
+day-accordion:nth-child(1) { animation-delay: 0.03s; }
+day-accordion:nth-child(2) { animation-delay: 0.07s; }
+day-accordion:nth-child(3) { animation-delay: 0.11s; }
+day-accordion:nth-child(4) { animation-delay: 0.15s; }
+day-accordion:nth-child(5) { animation-delay: 0.19s; }
+day-accordion:nth-child(6) { animation-delay: 0.23s; }
+day-accordion:nth-child(7) { animation-delay: 0.27s; }
+
+/* Today gets red border */
+.day-accordion.today {
+border-color: var(–red);ox-shadow: 0 0 16px rgba(255,85,85,0.12);
+}
+
+/* Active (expanded) non-today gets red border */
+.day-accordion.active:not(.today) {
+border-color: var(–red);
+}
+
+day-tab {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 13px 16px;ackground: var(–card);
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+transition: background 0.2s;
+}
+
+day-tab:active { background: #161b22; }
+
+day-accordion.today .day-tab {ackground: #181408;
+}
+
+day-accordion.active:not(.today) .day-tab {ackground: #0d1410;
+}
+
+day-tab-left {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+day-dot {
+width: 7px;
+height: 7px;
+border-radius: 50%;ackground: #fff;
+flex-shrink: 0;
+}
+
+day-accordion.today .day-dot {ackground: var(–amber);
+box-shadow: 0 0 6px var(–amber);
+animation: pulse 2s infinite;
+}
+
+day-accordion.active:not(.today) .day-dot {ackground: #fff;
+}
+
+day-tab-name {
+font-family: 'Rajdhani', sans-serif;
+font-size: 1rem;
+font-weight: 700;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: #fff;
+}
+
+day-accordion.today .day-tab-name { color: var(–amber); }
+
+today-badge {
+display: none;
+font-size: 0.55rem;
+font-family: 'Rajdhani', sans-serif;
+font-weight: 700;
+letter-spacing: 0.2em;
+color: var(–amber);ackground: rgba(255,179,0,0.12);
+border: 1px solid rgba(255,179,0,0.3);
+border-radius: 3px;
+padding: 2px 6px;
+}
+day-accordion.today .today-badge {
+display: inline-block;
+}
+
+chevron {
+font-size: 0.65rem;
+color: #fff;
+transition: transform 0.3s ease;
+}
+
+day-accordion.today .chevron { color: var(–amber); }
+day-accordion.active:not(.today) .chevron { color: #fff; }
+day-accordion.active .chevron { transform: rotate(180deg); }
+
+/* Expandable content */
+day-content {
+display: none;
+flex-direction: column;
+gap: 8px;
+padding: 10px 12px 12px;ackground: #0d0f13;
+border-top: 1px solid var(–border);
+}
+day-accordion.today .day-content { border-top-color: rgba(255,179,0,0.2); }
+day-accordion.active:not(.today) .day-content { border-top-color: rgba(0,255,136,0.15); }
+day-accordion.active .day-content { display: flex; }
+
+/* District cards inside */
+district-card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 6px;
+overflow: hidden;
+}
+district-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 8px 12px;
+border-bottom: 1px solid var(–border);
+}
+district-name {
+font-family: 'Rajdhani', sans-serif;
+font-size: 0.9rem;
+font-weight: 700;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
+district-code {
+font-size: 0.58rem;
+letter-spacing: 0.18em;
+opacity: 0.55;
+}
+.north .district-header  { border-left: 3px solid var(–blue); }
+.north .district-name    { color: var(–blue); }
+.katy .district-header   { border-left: 3px solid var(–green); }
+.katy .district-name     { color: var(–green); }
+.south .district-header  { border-left: 3px solid var(–red); }
+.south .district-name    { color: var(–red); }
+.westpark .district-header { border-left: 3px solid var(–purple); }
+.westpark .district-name   { color: var(–purple); }
+.floater .district-header  { border-left: 3px solid var(–amber); }
+.floater .district-name    { color: var(–amber); }
+.dairy .district-header    { border-left: 3px solid var(–cyan); }
+.dairy .district-name      { color: var(–cyan); }
+
+.units-row {
+display: flex;
+flex-wrap: wrap;
+gap: 7px;
+padding: 10px 12px;
+}
+
+.unit-chip {
+font-family: 'Rajdhani', sans-serif;
+font-size: 0.85rem;
+font-weight: 600;
+letter-spacing: 0.08em;
+padding: 3px 9px;
+border-radius: 4px;
+border: 1px solid;
+}
+
+.north .unit-chip    { color: var(–blue);   border-color: rgba(78,168,255,0.3);  background: rgba(78,168,255,0.07); }
+.katy .unit-chip     { color: var(–green);  border-color: rgba(0,255,136,0.3);   background: rgba(0,255,136,0.07); }
+.south .unit-chip    { color: var(–red);    border-color: rgba(255,85,85,0.3);   background: rgba(255,85,85,0.07); }
+.westpark .unit-chip { color: var(–purple); border-color: rgba(192,132,252,0.3); background: rgba(192,132,252,0.07); }
+.floater .unit-chip  { color: var(–amber);  border-color: rgba(255,179,0,0.3);   background: rgba(255,179,0,0.07); }
+.dairy .unit-chip    { color: var(–cyan);   border-color: rgba(34,211,238,0.3);  background: rgba(34,211,238,0.07); }
+
+.footer-note {
+margin-top: 28px;
+font-size: 0.6rem;
+color: var(–dim);
+letter-spacing: 0.2em;
+text-align: center;
+animation: fadeUp 0.7s 0.35s ease both;
+opacity: 0;
+animation-fill-mode: forwards;
+}
+
+@keyframes pulse {
+0%, 100% { opacity: 1; }
+50%       { opacity: 0.3; }
+}
+
+@keyframes fadeDown {
+from { opacity: 0; transform: translateY(-14px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(10px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+
 </head>
 <body>
-    <h1>Evening Shift Toll Road Assignment Board</h1>
-    <p>List of assignments for the evening shift.</p>
-    <ul>
-        <li>Assignment 1: Patrol Area A</li>
-        <li>Assignment 2: Monitor Traffic at Intersection B</li>
-        <li>Assignment 3: Assist with Toll Collection</li>
-    </ul>
-    <footer>
-        <p>Updated on: 2026-05-03</p>
-    </footer>
+
+<header>
+  <div class="badge">Evening Shift Toll Road</div>
+  <div class="subtitle">Daily District Assignment Board</div>
+  <div class="date-display" id="dateDisplay"></div>
+  <div class="divider"></div>
+</header>
+
+<div class="days-list" id="daysList"></div>
+
+<script>
+  const schedule = {
+    north:    { name: 'North',         code: '3A', cls: 'north',    units: { 0:['5T33','5T25'], 1:['5T35','5T26'], 2:['5T22','5T23','5T37'], 3:['5T25','5T30','5T37'], 4:['5T31','5T24'], 5:['5T35','5T24'], 6:['5T24','5T31'] } },
+    katy:     { name: 'Katy',          code: '3B', cls: 'katy',     units: { 0:['5T35','5T37'], 1:['5T25','5T34'], 2:['5T20','5T24','5T31'], 3:['5T32','5T24','5T31'], 4:['5T35','5T33','5T20'], 5:['5T29','5T22','5T33'], 6:['5T34','5T22','5T33'] } },
+    south:    { name: 'South',         code: '3C', cls: 'south',    units: { 0:['5T26','5T32'], 1:['5T32','5T20','5T37'], 2:['5T29','5T34','5T25'], 3:['5T20','5T23','5T34'], 4:['5T25','5T30','5T22'], 5:['5T26','5T23'], 6:['5T23','5T26','5T32'] } },
+    westpark: { name: 'Westpark',      code: '3D', cls: 'westpark', units: { 0:['5T34'], 1:['5T33'], 2:['5T26','5T30'], 3:['5T22'], 4:['5T29','5T37'], 5:['5T31'], 6:['5T29'] } },
+    floater:  { name: 'Floater',       code: '',   cls: 'floater',  units: { 0:['5T30'], 1:['5T30'], 2:['5T32'], 3:['5T29'], 4:['5T23'], 5:['5T20'], 6:['5T35'] } },
+    dairy:    { name: 'Dairy Ashford', code: '',   cls: 'dairy',    units: { 0:[], 1:['5T21'], 2:['5T21'], 3:['5T21'], 4:['5T21'], 5:['5T21'], 6:[] } }
+  };
+
+  const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months   = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now      = new Date();
+  const today    = now.getDay();
+
+  document.getElementById('dateDisplay').textContent =
+    dayNames[today] + ' · ' + months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+
+  function buildDistrictCard(district, dayIndex) {
+    const units = district.units[dayIndex] || [];
+    if (units.length === 0) return null;
+    const card = document.createElement('div');
+    card.className = 'district-card ' + district.cls;
+    const hdr = document.createElement('div');
+    hdr.className = 'district-header';
+    hdr.innerHTML = `<span class="district-name">${district.name}</span><span class="district-code">${district.code ? 'DISTRICT ' + district.code : ''}</span>`;
+    const row = document.createElement('div');
+    row.className = 'units-row';
+    units.forEach(u => {
+      const chip = document.createElement('div');
+      chip.className = 'unit-chip';
+      chip.textContent = u;
+      row.appendChild(chip);
+    });
+    card.appendChild(hdr);
+    card.appendChild(row);
+    return card;
+  }
+
+  const list = document.getElementById('daysList');
+
+  // Render Sun–Sat order starting from today
+  const orderedDays = [...Array(7).keys()].map(i => (today + i) % 7);
+
+  orderedDays.forEach(dayIndex => {
+    const acc = document.createElement('div');
+    acc.className = 'day-accordion' + (dayIndex === today ? ' today active' : '');
+
+    acc.innerHTML = `
+      <div class="day-tab">
+        <div class="day-tab-left">
+          <div class="day-dot"></div>
+          <span class="day-tab-name">${dayNames[dayIndex]}</span>
+          <span class="today-badge">TODAY</span>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="day-content"></div>
+    `;
+
+    const content = acc.querySelector('.day-content');
+    Object.values(schedule).forEach(d => {
+      const card = buildDistrictCard(d, dayIndex);
+      if (card) content.appendChild(card);
+    });
+
+    const tab = acc.querySelector('.day-tab');
+    tab.addEventListener('click', () => {
+      const isActive = acc.classList.toggle('active');
+    });
+    tab.addEventListener('touchend', e => {
+      e.preventDefault();
+      tab.click();
+    });
+
+    list.appendChild(acc);
+  });
+</script>
+
 </body>
 </html>
